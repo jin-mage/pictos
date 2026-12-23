@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>33원정대 픽토스 찾기</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8c1c31">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Song+Myung&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1113);--ink:light-dark(#241317,#f6eaec);--soft:light-dark(#6c5359,#c3a9af);--line:light-dark(#e6d8db,#433036);--red:#8c1c31;--act:light-dark(#8c1c31,#ffb3c0);--field:light-dark(#fbeef0,#2b1b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #e8899b;outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--red);color:#fff;position:relative;overflow:hidden}
+header .w{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-block:18px 6px;position:relative}
+h1{font:400 32px/1.1 "Song Myung",serif;margin:0}
+#count{margin:0;white-space:nowrap}
+header svg{position:absolute;right:120px;top:0;height:100%;opacity:.35}
+.bar{background:var(--red);position:sticky;top:0;z-index:2;padding-block:8px 12px}
+form{position:relative;margin:0}
+#q{width:100%;height:52px;border:0;border-radius:8px;padding:0 56px 0 16px;background:#fff;color:#241317;font-size:18px}
+#q::placeholder{color:#76595f}
+#clear{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:#6c5359;font-size:24px}
+.f{display:flex;gap:8px;margin-top:10px}
+.f button{flex:1;min-height:44px;border:1px solid #d68b98;border-radius:8px;background:none;color:#fff}
+.f button[aria-pressed=true]{background:#fff;color:var(--red);font-weight:600}
+#msg{margin:12px 0 0;color:var(--soft)}#msg:empty{display:none}
+ul{list-style:none;margin:0;padding:0 0 48px}
+li{padding:18px 0;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px}
+h2{font-size:21px;line-height:1.3;margin:0;flex:1}
+.got{display:flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;color:var(--soft)}
+.got input{width:24px;height:24px;accent-color:var(--red)}
+li.on h2{color:var(--soft)}
+.meta{margin:0;color:var(--soft);font-size:15px}
+.skill{margin:6px 0 12px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go>*{min-height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 10px;text-decoration:none;line-height:1.3}
+.go button{border:0;background:var(--field);color:var(--act)}
+.go .play{background:var(--red);color:#fff;font-weight:600}
+.go a{grid-column:1/-1;border:1px solid var(--line);color:var(--act)}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:8px;background:#000}
+@media(orientation:landscape) and (max-height:500px){.bar{position:static}iframe{width:auto;height:calc(100vh - 16px);max-width:100%;margin-inline:auto}}
+</style></head><body>
+<header><svg viewBox="0 0 200 80" aria-hidden="true" fill="#f08a9d"><path d="M150 12q22-10 30 8-20 12-30-8zM96 40q8-20 26-12-4 20-26 12zM160 62q-2-18 16-20 6 18-16 20zM60 14q14-8 20 4-12 8-20-4zM124 66q10-14 22-4-8 14-22 4z"/></svg>
+<div class="w"><h1>픽토스 찾기</h1><p id="count"></p></div></header>
+<div class="bar"><div class="w"><form id="form" role="search">
+<input id="q" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="픽토스 이름" placeholder="픽토스 이름 (초성도 가능)">
+<button id="clear" type="button" aria-label="검색어 지우기" hidden>×</button></form>
+<div class="f" id="f"><button type="button" data-f="all">전체</button><button type="button" data-f="no">못 얻은 것</button><button type="button" data-f="yes">얻은 것</button></div></div></div>
+<main class="w"><p id="msg" role="status"></p><ul id="list"></ul></main>
+<script>
+{
+const P=[
+{"name": "가속 사격", "kind": "지원", "lum": "3", "skill": "자유 조준 사격시 20% 확률로 속공 효과를 얻습니다.", "loc": "비행 저택 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7242s", "id": "eb69fa2439"},
+{"name": "가속 최후의 저항", "kind": "지원", "lum": "3", "skill": "혼자 싸울 때 속공 효과를 얻습니다.", "loc": "숨겨진 제스트랄 투기장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1210s", "id": "aad189b7d8"},
+{"name": "가속 치유", "kind": "지원", "lum": "5", "skill": "아군을 치유하면 1턴 동안 속공 효과도 부여합니다.", "loc": "대륙 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2353s", "id": "7c44604162"},
+{"name": "가속 틴트", "kind": "지원", "lum": "5", "skill": "치유 틴트가 속공 효과도 부여합니다.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "f3161de6a1"},
+{"name": "감속의 파괴", "kind": "지원", "lum": "5", "skill": "파괴 시 감속 효과를 부여합니다.", "loc": "비행 저택 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7242s", "id": "b324394618"},
+{"name": "강력한 공격", "kind": "공격", "lum": "10", "skill": "피해를 줄 때 마다 가능한 경우 AP 1을 소모합니다. 성공하면 주는 피해가 20% 증가합니다.", "loc": "비사주 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3650s", "id": "fab26fa17c"},
+{"name": "강화 보호막", "kind": "공격", "lum": "5", "skill": "자신의 보호막 점수 하나당 피해가 10% 증가합니다.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "ba7322bbf4"},
+{"name": "강화 부활", "kind": "지원", "lum": "3", "skill": "부활하면 3턴 동안 강화 효과가 부여됩니다.", "loc": "대륙 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1062s", "id": "333ba99aab"},
+{"name": "강화 사격", "kind": "지원", "lum": "3", "skill": "자유 조준 사격 시 20% 확률로 강화 효과를 얻습니다.", "loc": "제스트랄 마을", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=824s", "id": "14dbcf5af4"},
+{"name": "강화 시 속공", "kind": "지원", "lum": "10", "skill": "강화 효과 부여 시 속공 효과를 부여합니다.", "loc": "끝없는 탑", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5638s", "id": "f88e7e580a"},
+{"name": "강화 징표", "kind": "지원", "lum": "5", "skill": "징표가 찍힌 적에게 공격을 적중시키면 강화 효과를 얻습니다.", "loc": "비행 저택 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7300s", "id": "bfc25e417f"},
+{"name": "강화 치유", "kind": "지원", "lum": "5", "skill": "아군을 치유하면 1턴 동안 강화 효과도 부여합니다.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "d126c5fcf2"},
+{"name": "거두절미", "kind": "방어", "lum": "10", "skill": "전투 시작 시 보호막 +3. 하지만 최대 체력이 절반으로 감소합니다.", "loc": "대륙 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2353s", "id": "33de614bed"},
+{"name": "관통 사격", "kind": "공격", "lum": "2", "skill": "자유 조준 피해가 25% 증가합니다. 자유 조준 사격이 보호막을 무시합니다.", "loc": "고대 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=710s", "id": "5417af5795"},
+{"name": "그래디언트 투사", "kind": "공격", "lum": "5", "skill": "그래디언트 공격의 피해가 25% 증가합니다.", "loc": "뤼미에르 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5110s", "id": "5891271bef"},
+{"name": "그래디언트 파괴", "kind": "지원", "lum": "5", "skill": "대상 파괴 시 그래디언트 충전 +50%", "loc": "끝없는 밤의 성역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5917s", "id": "98d53d0189"},
+{"name": "그래디언트 파괴자", "kind": "공격", "lum": "5", "skill": "그래디언트 공격의 파괴 피해가 50% 증가합니다.", "loc": "비행 저택 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7242s", "id": "1e78275ee0"},
+{"name": "그려진 힘", "kind": "그려진 힘", "lum": "5", "skill": "피해가 9,999를 초과할 수 있습니다.", "loc": "거석 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4707s", "id": "c8ac526067"},
+{"name": "기본 보호막", "kind": "방어", "lum": "20", "skill": "턴 시작 시 보호막의 영향을 받고 있지 않으면 보호막 +1", "loc": "대륙 14", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6514s", "id": "cf8284d667"},
+{"name": "기절 부스트", "kind": "공격", "lum": "10", "skill": "기절한 대상에게 주는 피해가 30% 증가합니다.", "loc": "고대 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=710s", "id": "58977d8896"},
+{"name": "기진맥진의 힘", "kind": "공격", "lum": "2", "skill": "기진맥진 상태에서 피해가 50% 증가합니다.", "loc": "돌파도 절벽 동굴", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2282s", "id": "d4096ad611"},
+{"name": "껍질 시 강화", "kind": "지원", "lum": "10", "skill": "껍질 효과 부여 시 강화 효과를 부여합니다.", "loc": "시렌 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3893s", "id": "96ca05baa6"},
+{"name": "노출의 공격", "kind": "지원", "lum": "10", "skill": "기본 공격이 1턴 동안 무방비 효과를 부여합니다.", "loc": "공중 수역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=243s", "id": "91334f7f76"},
+{"name": "노출의 파괴", "kind": "지원", "lum": "5", "skill": "파괴 시 무방비 효과를 부여합니다.", "loc": "갈망 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6986s", "id": "71fa04c9b4"},
+{"name": "다재다능", "kind": "공격", "lum": "5", "skill": "자유조준 적중 후 1턴 동안 기본 피해가 50% 증가합니다.", "loc": "공중 수역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=410s", "id": "d641eab57e"},
+{"name": "달콤한 처치", "kind": "방어", "lum": "5", "skill": "적을 처치하면 생명력을 50% 회복합니다.", "loc": "잊힌 전장 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2423s", "id": "7279a05117"},
+{"name": "두 번째 기회", "kind": "방어", "lum": "40", "skill": "생명력을 100% 보유한 채 부활합니다. 전투당 한 번만 사용할 수 있습니다.", "loc": "거석 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4707s", "id": "c1b0377fd5"},
+{"name": "룰렛", "kind": "공격", "lum": "5", "skill": "공격이 적중할 때마다 50%의 확률로 50% 또는 200%의 피해를 줍니다.", "loc": "제스트랄 마을", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=824s", "id": "8e498d06cc"},
+{"name": "무결점", "kind": "공격", "lum": "10", "skill": "공격에 적중될 때까지 피해가 30% 증가합니다.", "loc": "비사주 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3650s", "id": "bb87dd13e2"},
+{"name": "무작위 방어", "kind": "지원", "lum": "5", "skill": "받는 피해에 50%~200% 사이의 값이 무작위로 곱해집니다.", "loc": "거석 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4225s", "id": "d60c773bcc"},
+{"name": "반전 친화", "kind": "공격", "lum": "5", "skill": "전투 시작 시 3턴 동안 자신에게 반전 효과를 부여합니다. 반전 상태에서 피해가 50% 증가합니다.", "loc": "잊힌 전장 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2592s", "id": "a09e0d9210"},
+{"name": "방어 모드", "kind": "방어", "lum": "1", "skill": "피해를 받으면, 가능한 경우 AP를 1소모하여 받는 피해를 30% 감소시킵니다.", "loc": "돌파도 절벽 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2081s", "id": "a3fcfdcc20"},
+{"name": "보강 최후의 저항", "kind": "지원", "lum": "3", "skill": "혼자 싸울 때 강화 효과를 얻습니다.", "loc": "숨겨진 제스트랄 투기장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1210s", "id": "61a4ed2690"},
+{"name": "보강의 공격", "kind": "지원", "lum": "10", "skill": "기본 공격 시 1턴 동안 강화 효과를 얻습니다.", "loc": "봄 목초지 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=163s", "id": "e6730d8cfe"},
+{"name": "보강의 쳐내기", "kind": "공격", "lum": "5", "skill": "쳐내기가 성공할 때마다 다음 턴이 끝날 때까지 피해가 5% 증가합니다. 피해를 받으면 이 버프가 사라집니다.", "loc": "거석 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4480s", "id": "cbff000fd6"},
+{"name": "보강의 틴트", "kind": "지원", "lum": "5", "skill": "치유 틴트가 강화 효과도 부여합니다.", "loc": "잊힌 전장 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2592s", "id": "84f5638b95"},
+{"name": "보강의 파괴", "kind": "지원", "lum": "3", "skill": "대상 파괴 시 강화 효과를 얻습니다.", "loc": "비행 저택 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7149s", "id": "897e296636"},
+{"name": "보강의 회피", "kind": "공격", "lum": "5", "skill": "연속으로 회피할 때마다 피해가 5% 증가합니다. 최대 10번 중첩됩니다.", "loc": "대륙 11", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5818s", "id": "8493047543"},
+{"name": "보상의 징표", "kind": "지원", "lum": "5", "skill": "징표가 찍힌 대상에게 피해를 주면 AP+2. 턴당 1회.", "loc": "공중 수역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=410s", "id": "0272042474"},
+{"name": "보호 최후의 저항", "kind": "지원", "lum": "3", "skill": "혼자 싸울 때 껍질 효과를 얻습니다.", "loc": "숨겨진 제스트랄 투기장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1210s", "id": "b7fa76da85"},
+{"name": "보호막 친화", "kind": "공격", "lum": "15", "skill": "보호막을 보유하고 있을 때 피해가 30% 증가합니다. 하지만 피해를 받으면 모든 보호막이 제거됩니다.", "loc": "시렌 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3743s", "id": "faa2129b26"},
+{"name": "보호막 틴트", "kind": "지원", "lum": "10", "skill": "치유 틴트가 보호막도 2 추가합니다.", "loc": "대륙 11", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5818s", "id": "0eda6debb8"},
+{"name": "보호막의 죽음", "kind": "지원", "lum": "10", "skill": "사망 시 아군이 보호막을 3 얻습니다.", "loc": "대륙 7", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3452s", "id": "cb76760e83"},
+{"name": "보호의 공격", "kind": "지원", "lum": "10", "skill": "기본 공격 시 1턴 동안 껍질 효과를 얻습니다.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "619fb67613"},
+{"name": "보호의 사격", "kind": "지원", "lum": "3", "skill": "자유 조준 사격 시 20% 확률로 껍질 효과를 얻습니다.", "loc": "비행 저택 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7149s", "id": "25fa50d0b4"},
+{"name": "보호의 죽음", "kind": "지원", "lum": "5", "skill": "사망 시 아군이 껍질 효과를 얻습니다.", "loc": "시렌 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3893s", "id": "e41ad7bdfe"},
+{"name": "보호의 치유", "kind": "지원", "lum": "5", "skill": "아군을 치유하면 1턴 동안 껍질 효과도 부여합니다.", "loc": "대륙 6", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2921s", "id": "26ee5d7661"},
+{"name": "보호의 틴트", "kind": "지원", "lum": "5", "skill": "치유 틴트가 껍질 효과도 부여합니다.", "loc": "갈망 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6986s", "id": "0734f36ec4"},
+{"name": "부정행위", "kind": "지원", "lum": "40", "skill": "언제나 2번 연속으로 플레이합니다.", "loc": "대륙 9", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5383s", "id": "71d18d46cc"},
+{"name": "부활 역설", "kind": "지원", "lum": "5", "skill": "부활하면 즉시 플레이합니다.", "loc": "옛 뤼미에르 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3224s", "id": "234b86e686"},
+{"name": "부활 틴트 에너지", "kind": "지원", "lum": "10", "skill": "부활 틴트가 AP도 3 수여합니다.", "loc": "잊힌 전장 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2713s", "id": "6b96cd1898"},
+{"name": "빠른 파괴", "kind": "지원", "lum": "3", "skill": "대상 파괴 시 다시 플레이 합니다.", "loc": "끝없는 밤의 성역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5917s", "id": "e9cd5cec13"},
+{"name": "상급 감속", "kind": "지원", "lum": "15", "skill": "감속 속도 감소 +15%", "loc": "대륙 11", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5818s", "id": "8da0a95350"},
+{"name": "상급 강화", "kind": "지원", "lum": "10", "skill": "강화 피해 증가 +15%", "loc": "시렌 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4065s", "id": "ef01dad6cb"},
+{"name": "상급 껍질", "kind": "지원", "lum": "10", "skill": "껍질 피해 감소 +10%", "loc": "시렌 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3743s", "id": "14e87f4457"},
+{"name": "상급 무력화", "kind": "지원", "lum": "15", "skill": "무력화 피해 감소 +15%", "loc": "끝없는 탑", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5638s", "id": "ad1ee6b5af"},
+{"name": "상급 무방비", "kind": "지원", "lum": "15", "skill": "무방비 피해 증폭 +15%", "loc": "거석 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4480s", "id": "f357ae33ef"},
+{"name": "상급 속공", "kind": "지원", "lum": "10", "skill": "속공 속도 증가 +25%", "loc": "모노코의 역", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6265s", "id": "a632d0d450"},
+{"name": "생명력 흡수 공격", "kind": "방어", "lum": "15", "skill": "기본 공격으로 생명력을 15% 회복합니다.", "loc": "고대 성역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=585s", "id": "2a1abb1260"},
+{"name": "생존자", "kind": "방어", "lum": "20", "skill": "치명적인 피해를 받아도 생명력 1로 살아남습니다. 전투당 한 번만 사용할 수 있습니다.", "loc": "모노코의 역", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6265s", "id": "2be2d6b96e"},
+{"name": "선제 공격", "kind": "공격", "lum": "5", "skill": "처음 공격 적중 시 주는 피해와 받는 피해가 50% 증가합니다.", "loc": "대륙 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1318s", "id": "5556f75aed"},
+{"name": "선제 타격", "kind": "지원", "lum": "10", "skill": "가장 먼저 플레이합니다.", "loc": "돌파도 절벽 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1468s", "id": "cc580859d5"},
+{"name": "소진의 정화", "kind": "지원", "lum": "15", "skill": "가능한 경우 AP를 1 소모하여 상태 효과 적용을 방지합니다.", "loc": "갈망 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6757s", "id": "12906f4b0b"},
+{"name": "속공 시 껍질", "kind": "지원", "lum": "10", "skill": "속공 효과 부여 시 껍질 효과를 부여합니다.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "adffe498dc"},
+{"name": "솔로 투사", "kind": "공격", "lum": "1", "skill": "혼자 싸울 때 주는 피해가 50% 증가합니다.", "loc": "숨겨진 제스트랄 투기장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1210s", "id": "8861f41a6b"},
+{"name": "쇠약의 공격", "kind": "지원", "lum": "10", "skill": "기본 공격이 1턴 동안 무력화 효과를 부여합니다.", "loc": "거석 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4480s", "id": "dd9bb26b40"},
+{"name": "쇠약의 징표", "kind": "지원", "lum": "10", "skill": "징표가 찍힌 대상이 주는 피해가 30% 감소합니다.", "loc": "돌파도 절벽 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1862s", "id": "f01dbcca99"},
+{"name": "시간 틴트", "kind": "지원", "lum": "5", "skill": "에너지 틴트가 속공 효과도 부여합니다.", "loc": "옛 뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3033s", "id": "1a7501fce4"},
+{"name": "아이기스 부활", "kind": "방어", "lum": "5", "skill": "부활 시 보호막 +1", "loc": "봄 목초지 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=163s", "id": "576db96cfc"},
+{"name": "에너지의 달인", "kind": "지원", "lum": "40", "skill": "모든 AP 획득량이 1 증가합니다.", "loc": "대륙 11", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5818s", "id": "9b69eee394"},
+{"name": "연료 파괴", "kind": "지원", "lum": "5", "skill": "대상을 파괴하면 연소량이 2배 증가합니다.", "loc": "대륙 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2816s", "id": "d08394805f"},
+{"name": "연소 사격", "kind": "지원", "lum": "3", "skill": "자유 조준 사격 시 20% 확률로 연소 효과를 부여합니다.", "loc": "봄 목초지 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc", "id": "d57c033636"},
+{"name": "연소 죽음", "kind": "지원", "lum": "5", "skill": "사망 시 모든 적에게 연소 효과를 3 부여합니다.", "loc": "대륙 8", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5252s", "id": "500b0fd2b5"},
+{"name": "연소 징표", "kind": "지원", "lum": "15", "skill": "징표가 찍힌 적에게 공격 적중 시 연소 효과를 부여합니다.", "loc": "고대 성역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=585s", "id": "74db887edd"},
+{"name": "연소 친화", "kind": "공격", "lum": "10", "skill": "연소 상태인 대상에 대한 피해가 25% 증가합니다.", "loc": "얼어붙은 심장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6101s", "id": "1d8b45fee8"},
+{"name": "연소 파괴", "kind": "지원", "lum": "3", "skill": "대상 파괴 시 연소 중첩을 3 부여합니다.", "loc": "얼어붙은 심장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6101s", "id": "ec2270f9e4"},
+{"name": "열정적인 치유사", "kind": "지원", "lum": "10", "skill": "아군 치유시 AP +2. 턴당 1회.", "loc": "비행 저택 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7371s", "id": "9657d54d7c"},
+{"name": "예열", "kind": "공격", "lum": "15", "skill": "턴당 피해가 5% 증가합니다. 최대 5번 중첩됩니다.", "loc": "대륙 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2816s", "id": "e235472d9c"},
+{"name": "오염", "kind": "공격", "lum": "3", "skill": "자신에게 걸린 상태 효과 하나당 피해가 15% 증가합니다.", "loc": "돌파도 절벽 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2081s", "id": "fa2eabb6bc"},
+{"name": "위험한 쳐내기", "kind": "지원", "lum": "5", "skill": "쳐내기 시 AP+1. 받는 피해가 2배 증가합니다.", "loc": "돌파도 절벽 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1611s", "id": "625a771958"},
+{"name": "유리 대포", "kind": "공격", "lum": "10", "skill": "주는 피해가 25% 증가하지만, 받는 피해도 25% 증가합니다.", "loc": "비사주 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3533s", "id": "ca9ebff712"},
+{"name": "응고", "kind": "방어", "lum": "10", "skill": "캐릭터의 생명력이 50% 미만으로 떨어지면 보호막을 2 얻습니다. 전투당 한 번만 사용할 수 있습니다.", "loc": "대륙 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2191s", "id": "9d5e3fb2be"},
+{"name": "이로운 오염", "kind": "지원", "lum": "15", "skill": "상태 효과 부여 시 AP+2. 턴당 1회.", "loc": "낙엽", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3373s", "id": "d8e7f0a98b"},
+{"name": "이중 연소", "kind": "지원", "lum": "30", "skill": "연소 효과 중첩 부여 시 두 번째 효과를 부여합니다.", "loc": "비사주 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3650s", "id": "c3815af2f9"},
+{"name": "이중 징표", "kind": "지원", "lum": "20", "skill": "공격이 1번 더 적중해야 징표가 제거됩니다.", "loc": "시렌 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4065s", "id": "e0e8c9922d"},
+{"name": "자동 강화", "kind": "지원", "lum": "10", "skill": "전투 시작 시 3턴 동안 강화 효과를 부여합니다.", "loc": "대륙 13", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6340s", "id": "8a4280bb68"},
+{"name": "자동 껍질", "kind": "지원", "lum": "10", "skill": "전투 시작 시 3턴 동안 껍질 효과를 부여합니다.", "loc": "돌파도 절벽 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1611s", "id": "8f9ef1c94b"},
+{"name": "자동 속공", "kind": "지원", "lum": "10", "skill": "전투 시작 시 3턴 동안 속공 효과를 부여합니다.", "loc": "옛 뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3033s", "id": "5693e94000"},
+{"name": "자동 재생", "kind": "지원", "lum": "10", "skill": "전투 시작 시 3턴 동안 재생 효과를 부여합니다.", "loc": "시렌 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3893s", "id": "ddd7282a3b"},
+{"name": "자동 죽음", "kind": "지원", "lum": "1", "skill": "전투 시작 시 사망합니다.", "loc": "대륙 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1318s", "id": "2652efd922"},
+{"name": "자신감", "kind": "방어", "lum": "20", "skill": "받는 피해가 50% 감소하지만, 치유를 받을 수 없습니다.", "loc": "돌파도 절벽 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1468s", "id": "5a4ab5e927"},
+{"name": "자신감 있는 투사", "kind": "공격", "lum": "15", "skill": "주는 피해가 30% 증가하지만, 치유를 받을 수 없습니다.", "loc": "비사주 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3533s", "id": "c6f239d1fc"},
+{"name": "장기 강화", "kind": "지원", "lum": "10", "skill": "강화 효과 부여 시 지속시간이 2 증가합니다.", "loc": "옛 뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3033s", "id": "7c830d30da"},
+{"name": "장기 껍질", "kind": "지원", "lum": "10", "skill": "껍질 효과 부여 시 지속시간이 2 증가합니다.", "loc": "잊힌 전장 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2423s", "id": "c24bef0104"},
+{"name": "장기 속공", "kind": "지원", "lum": "10", "skill": "속공 효과 부여 시 지속시간이 2 증가합니다.", "loc": "대륙 12", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6071s", "id": "99036ed832"},
+{"name": "장기 연소", "kind": "지원", "lum": "15", "skill": "연소 지속시간이 2 증가합니다.", "loc": "대륙 8", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5252s", "id": "75124ca9ce"},
+{"name": "저격수", "kind": "공격", "lum": "15", "skill": "매 턴 첫 번째 자유 조준 사격이 주는 피해가 200% 증가하고 파괴가 가능합니다.", "loc": "대륙 12", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6071s", "id": "c7d279f13e"},
+{"name": "전력", "kind": "공격", "lum": "15", "skill": "생명력이 가득 찼을 때 피해가 25% 증가합니다.", "loc": "뤼미에르 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5110s", "id": "8ab5afd446"},
+{"name": "전문적 퇴각", "kind": "지원", "lum": "40", "skill": "즉시 달아납니다.", "loc": "사라진 제스트랄 보상", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6600s", "id": "161b3808a9"},
+{"name": "정화 틴트", "kind": "지원", "lum": "5", "skill": "치유 틴트가 대상에게서 모든 상태 효과도 제거합니다.", "loc": "봄 목초지 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=163s", "id": "0b163c8e6d"},
+{"name": "죽음의 문에서", "kind": "공격", "lum": "5", "skill": "생명력이 10% 미만일 경우 주는 피해가 50% 증가합니다.", "loc": "돌파도 절벽 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1862s", "id": "c0d6539301"},
+{"name": "죽음의 에너지 I", "kind": "지원", "lum": "2", "skill": "적 처치 시 AP+3", "loc": "대륙 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2353s", "id": "a468f30010"},
+{"name": "죽음의 에너지 II", "kind": "지원", "lum": "2", "skill": "적 처치 시 AP+3", "loc": "봄 목초지 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc", "id": "7d4fa5bed2"},
+{"name": "죽음의 폭탄", "kind": "공격", "lum": "5", "skill": "사망 시 모든 적에게 피해를 줍니다.", "loc": "대륙 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1318s", "id": "a1bd7395c7"},
+{"name": "증강 공격", "kind": "공격", "lum": "7", "skill": "기본 공격 피해가 50% 증가합니다.", "loc": "봄 목초지 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc", "id": "d25db770fa"},
+{"name": "증강 선제 타격", "kind": "공격", "lum": "10", "skill": "처음 공격 적중 시 주는 피해가 50% 증가합니다. 전투당 한 번만 사용할 수 있습니다.", "loc": "에스키에의 둥지", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=966s", "id": "a9513347fb"},
+{"name": "증강 조준", "kind": "공격", "lum": "3", "skill": "자유 조준 피해가 50% 증가합니다.", "loc": "공중 수역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=243s", "id": "f7752f6781"},
+{"name": "증강 카운터 I", "kind": "공격", "lum": "3", "skill": "카운터 공격 피해가 25% 증가합니다.", "loc": "공중 수역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=410s", "id": "e1b981d51c"},
+{"name": "증강 카운터 II", "kind": "공격", "lum": "5", "skill": "카운터 공격 피해가 50% 증가합니다.", "loc": "비사주 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3533s", "id": "89fb774f87"},
+{"name": "증강 카운터 III", "kind": "공격", "lum": "7", "skill": "카운터 공격 피해가 75% 증가합니다.", "loc": "뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4846s", "id": "375dc5c977"},
+{"name": "지름길", "kind": "지원", "lum": "5", "skill": "생명력이 30% 미만으로 떨어지면 즉시 플레이합니다. 전투당 한 번만 사용할 수 있습니다.", "loc": "뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4846s", "id": "6350ed66da"},
+{"name": "징표 사격", "kind": "지원", "lum": "3", "skill": "자유 조준 사격 시 20% 확률로 징표를 찍습니다.", "loc": "공중 수역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=243s", "id": "5324fcc650"},
+{"name": "징표 유지", "kind": "지원", "lum": "10", "skill": "징표가 찍힌 대상을 공격할 때 50% 확률로 징표를 찍습니다.", "loc": "거석 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4225s", "id": "ec911702a4"},
+{"name": "징표의 파괴", "kind": "지원", "lum": "5", "skill": "파괴 시 징표를 찍습니다.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "20f4be725b"},
+{"name": "최후의 저항 치명타", "kind": "공격", "lum": "1", "skill": "혼자 싸울 때 치명타 확률이 100%로 증가합니다.", "loc": "숨겨진 제스트랄 투기장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1210s", "id": "945297ea70"},
+{"name": "충격의 공격", "kind": "공격", "lum": "1", "skill": "기본 공격 시 파괴 피해가 50% 증가합니다.", "loc": "공중 수역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=410s", "id": "0e96ab5009"},
+{"name": "충전 개조", "kind": "지원", "lum": "10", "skill": "버프 부여시 그래디언트 충전 +10%. 턴당 1회.", "loc": "비행 저택 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7371s", "id": "a71573591c"},
+{"name": "충전 공격", "kind": "지원", "lum": "7", "skill": "기본 공격 시 그래디언트 충전 +15%", "loc": "갈망 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6757s", "id": "07dd73f35d"},
+{"name": "충전 기절", "kind": "지원", "lum": "5", "skill": "기절한 적에게 공격 적중 시 그래디언트 충전 +5%", "loc": "뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4846s", "id": "af4692ca7d"},
+{"name": "충전 연소", "kind": "지원", "lum": "10", "skill": "연소 효과 부여 시 그래디언트 충전 +20%. 턴당 1회.", "loc": "르누아르의 밑그림", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7659s", "id": "69bef33ddd"},
+{"name": "충전 징표", "kind": "지원", "lum": "10", "skill": "징표가 찍힌 대상에게 공격 적중시 그래디언트 충전 +20%. 턴당 1회.", "loc": "끝없는 밤의 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6007s", "id": "c7ff138e7c"},
+{"name": "충전 취약", "kind": "지원", "lum": "5", "skill": "취약 원소 적중 시 그래디언트 충전 +15%. 턴당 1회.", "loc": "갈망 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6986s", "id": "b8807ebf6f"},
+{"name": "충전 치명타", "kind": "지원", "lum": "7", "skill": "치명타 적중 시 그래디언트 충전 +15%", "loc": "끝없는 탑", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5638s", "id": "21878d6aaa"},
+{"name": "충전 카운터", "kind": "지원", "lum": "10", "skill": "카운터 공격 시 그래디언트 충전 +10%", "loc": "갈망 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6757s", "id": "3c41def3b6"},
+{"name": "충전 틴트", "kind": "지원", "lum": "2", "skill": "아이템 사용 시 그래디언트 충전 +5%", "loc": "대륙 6", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2921s", "id": "8c37389411"},
+{"name": "취약 획득", "kind": "지원", "lum": "3", "skill": "적의 취약 원소 적중 시 AP+1. 턴당 1회.", "loc": "거석 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4225s", "id": "16e5889e53"},
+{"name": "치료 공유", "kind": "방어", "lum": "10", "skill": "아군을 치유할 때 치유량의 50%만큼 자신도 치유합니다.", "loc": "대륙 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2191s", "id": "b32db502bd"},
+{"name": "치명적 순간", "kind": "공격", "lum": "5", "skill": "생명력이 30% 미만일 경우 치명타 확률이 50% 증가합니다.", "loc": "제스트랄 마을", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=824s", "id": "81faa12a8b"},
+{"name": "치명타 기절", "kind": "공격", "lum": "5", "skill": "기절한 대상에게 공격 적중 시 치명타 확률이 100%로 증가합니다.", "loc": "대륙 13", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6340s", "id": "8891e04dce"},
+{"name": "치명타 연소", "kind": "공격", "lum": "5", "skill": "연소 상태인 적의 치명타 확률이 25% 증가합니다.", "loc": "봄 목초지 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc", "id": "6cfb297365"},
+{"name": "치명타 취약", "kind": "공격", "lum": "5", "skill": "취약 원소에 치명타 확률이 25% 증가합니다.", "loc": "끝없는 탑", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5638s", "id": "425932aa32"},
+{"name": "치명타 취약성", "kind": "공격", "lum": "5", "skill": "무방비 상태의 적에 대한 치명타 확률이 25% 증가합니다.", "loc": "대륙 7", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3452s", "id": "464a5b0013"},
+{"name": "치명타 파괴", "kind": "공격", "lum": "5", "skill": "치명타 적중 시 파괴 피해가 25% 증가합니다.", "loc": "대륙 7", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3452s", "id": "17b6386a95"},
+{"name": "치유 공유", "kind": "방어", "lum": "5", "skill": "다른 캐릭터들이 받는 모든 치유 효과의 15%를 받습니다.", "loc": "비사주 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3533s", "id": "95492e12d7"},
+{"name": "치유 기절", "kind": "방어", "lum": "10", "skill": "기절한 대상에게 공격 적중 시 생명력을 5% 회복합니다.", "loc": "뤼미에르 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5110s", "id": "14f8516e90"},
+{"name": "치유 은총", "kind": "지원", "lum": "10", "skill": "버프 부여 시 HP를 15% 치유합니다.", "loc": "갈망 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6986s", "id": "ca4771e13a"},
+{"name": "치유 죽음", "kind": "지원", "lum": "5", "skill": "사망 시 원정대의 나머지 구성원이 생명력을 모두 회복합니다.", "loc": "옛 뤼미에르 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3224s", "id": "066c40f8c2"},
+{"name": "치유 징표", "kind": "지원", "lum": "20", "skill": "징표가 찍힌 대상에게 공격 적중 시 생명력을 25% 회복합니다. 턴 당 1회.", "loc": "제스트랄 마을", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=824s", "id": "80fa0438f7"},
+{"name": "치유 쳐내기", "kind": "방어", "lum": "5", "skill": "쳐내기 시 생명력을 3% 회복합니다.", "loc": "대륙 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1062s", "id": "544b002ae8"},
+{"name": "치유 카운터", "kind": "방어", "lum": "10", "skill": "카운터 공격 시 생명력을 20% 회복합니다.", "loc": "옛 뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3033s", "id": "0a2f117cf5"},
+{"name": "치유 틴트 에너지", "kind": "지원", "lum": "1", "skill": "치유 틴트가 AP도 1 수여합니다.", "loc": "돌파도 절벽 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1862s", "id": "04d3cf0d93"},
+{"name": "치유 화염", "kind": "방어", "lum": "10", "skill": "연소 상태의 대상 공격 시 생명력을 25% 회복합니다. 턴 당 1회.", "loc": "시렌 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4065s", "id": "d6a5814359"},
+{"name": "콤보 공격 I", "kind": "공격", "lum": "10", "skill": "기본 공격이 추가로 1회 적중합니다.", "loc": "잊힌 전장 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2713s", "id": "0e4e8c3246"},
+{"name": "콤보 공격 II", "kind": "공격", "lum": "20", "skill": "기본 공격이 추가로 1회 적중합니다.", "loc": "거석 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4707s", "id": "e8136bf900"},
+{"name": "콤보 공격 III", "kind": "공격", "lum": "30", "skill": "기본 공격이 추가로 1회 적중합니다.", "loc": "대륙 9", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5383s", "id": "a81a4f0bd9"},
+{"name": "클레아의 생명", "kind": "방어", "lum": "30", "skill": "턴 시작 시, 지난 턴에 아무 피해를 받지 않았으면 생명력을 100% 회복합니다.", "loc": "비행 저택 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7489s", "id": "679b3c1154"},
+{"name": "팀워크", "kind": "공격", "lum": "5", "skill": "모든 아군이 살아 있을 때 주는 피해가 10% 증가합니다.", "loc": "대륙 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1318s", "id": "3bdb4e02c6"},
+{"name": "파괴 감속", "kind": "공격", "lum": "5", "skill": "감속 상태의 적에 대한 파괴 피해가 25% 증가합니다.", "loc": "대륙 8", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5252s", "id": "c7142e4f40"},
+{"name": "파괴 공격", "kind": "공격", "lum": "10", "skill": "기본 공격이 파괴가 가능합니다.", "loc": "거석 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4480s", "id": "1ce3f11687"},
+{"name": "파괴 사격", "kind": "공격", "lum": "10", "skill": "자유 조준 사격이 주는 파괴 피해가 50% 증가합니다.", "loc": "돌파도 절벽 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1862s", "id": "efdb22c10f"},
+{"name": "파괴 연소", "kind": "공격", "lum": "5", "skill": "연소 상태인 적에 대한 파괴 피해가 25% 증가합니다.", "loc": "대륙 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2816s", "id": "3425032211"},
+{"name": "파괴 전문가", "kind": "지원", "lum": "1", "skill": "파괴 피해가 50% 증가하지만, 기본 피해가 20% 감소합니다.", "loc": "비행 저택 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7242s", "id": "245066d8ca"},
+{"name": "파괴 죽음", "kind": "지원", "lum": "5", "skill": "사망 시 적의 파괴 바를 완전히 충전합니다.", "loc": "대륙 10", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5464s", "id": "dc8437e630"},
+{"name": "파괴 카운터", "kind": "공격", "lum": "3", "skill": "카운터 공격 시 파괴 피해가 50% 증가합니다.", "loc": "돌파도 절벽 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1468s", "id": "c92a94f369"},
+{"name": "파괴자", "kind": "공격", "lum": "10", "skill": "파괴 피해가 25% 증가합니다.", "loc": "고대 성역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=710s", "id": "35d3bfc9e6"},
+{"name": "페인터", "kind": "공격", "lum": "10", "skill": "모든 물리 피해를 공허 피해로 변환합니다.", "loc": "비행 저택 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7489s", "id": "3ec9ef8320"},
+{"name": "하나", "kind": "지원", "lum": "1", "skill": "최대 생명력이 1로 감소합니다.", "loc": "대륙 14", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6514s", "id": "e78498f904"},
+{"name": "항기절", "kind": "방어", "lum": "5", "skill": "기절에 면역이 됩니다.", "loc": "대륙 10", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5464s", "id": "899c893c4a"},
+{"name": "항빙결", "kind": "방어", "lum": "15", "skill": "빙결에 면역이 됩니다.", "loc": "얼어붙은 심장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6101s", "id": "8a2af3159c"},
+{"name": "항역병", "kind": "방어", "lum": "10", "skill": "역병에 면역이 됩니다.", "loc": "대륙 10", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5464s", "id": "f4604a9252"},
+{"name": "항연소", "kind": "방어", "lum": "15", "skill": "연소에 면역이 됩니다.", "loc": "얼어붙은 심장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6101s", "id": "0c2cd9779a"},
+{"name": "항현혹", "kind": "방어", "lum": "10", "skill": "현혹에 면역이 됩니다.", "loc": "시렌 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3893s", "id": "8f7bbcc15f"},
+{"name": "활기 부활", "kind": "지원", "lum": "3", "skill": "부활하면 3턴 동안 재생 효과가 부여됩니다.", "loc": "돌파도 절벽 4", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2081s", "id": "1403d8341d"},
+{"name": "활력의 강화", "kind": "지원", "lum": "10", "skill": "강화 효과 시 AP를 2 수여합니다.", "loc": "뤼미에르 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4846s", "id": "ac49c0f3ce"},
+{"name": "활력의 고통", "kind": "지원", "lum": "10", "skill": "쳐내기 시 AP를 획득하지 않습니다. 피격 시 AP+1", "loc": "돌파도 절벽 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1468s", "id": "9d43ff9c0c"},
+{"name": "활력의 공격 I", "kind": "지원", "lum": "10", "skill": "기본 공격 시 AP+1", "loc": "대륙 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1318s", "id": "25281af1fc"},
+{"name": "활력의 공격 II", "kind": "지원", "lum": "15", "skill": "기본 공격 시 AP+1", "loc": "시렌 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4065s", "id": "149179e81a"},
+{"name": "활력의 그래디언트", "kind": "지원", "lum": "10", "skill": "소모한 그래디언트 충전당 AP+1", "loc": "대륙 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2816s", "id": "2b8945b87d"},
+{"name": "활력의 기절", "kind": "지원", "lum": "10", "skill": "기절한 대상에게 기술 적중 시 AP +1", "loc": "비행 저택 5", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7489s", "id": "645055b8d6"},
+{"name": "활력의 껍질", "kind": "지원", "lum": "10", "skill": "껍질 효과 부여 시 AP를 2 수여합니다.", "loc": "대륙 10", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5464s", "id": "11349d4971"},
+{"name": "활력의 부활", "kind": "지원", "lum": "5", "skill": "부활하면 모든 아군의 AP가 +3 증가합니다.", "loc": "돌파도 절벽 동굴", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2282s", "id": "2b65d715f5"},
+{"name": "활력의 사격", "kind": "공격", "lum": "10", "skill": "자유 조준 사격 시 20% 확률로 AP를 1 얻습니다.", "loc": "비행 저택 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=7300s", "id": "a4460e8714"},
+{"name": "활력의 속공", "kind": "지원", "lum": "5", "skill": "속공 효과 부여 시 AP를 2 수여합니다.", "loc": "끝없는 탑", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5638s", "id": "f39cbf77d0"},
+{"name": "활력의 시작 I", "kind": "지원", "lum": "5", "skill": "전투 시작 시 AP+1", "loc": "대륙 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1062s", "id": "664687fa0a"},
+{"name": "활력의 시작 II", "kind": "지원", "lum": "10", "skill": "전투 시작 시 AP+1", "loc": "고대 성역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=585s", "id": "de2f7eb500"},
+{"name": "활력의 시작 III", "kind": "지원", "lum": "15", "skill": "전투 시작 시 AP+1", "loc": "에스키에의 둥지", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=966s", "id": "db32690eff"},
+{"name": "활력의 시작 IV", "kind": "지원", "lum": "20", "skill": "전투 시작 시 AP+1", "loc": "잊힌 전장 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2423s", "id": "151804ee0c"},
+{"name": "활력의 연소", "kind": "지원", "lum": "10", "skill": "연소 효과 부여 시 AP+1. 턴당 1회.", "loc": "얼어붙은 심장", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6101s", "id": "c871a6484f"},
+{"name": "활력의 점프", "kind": "지원", "lum": "5", "skill": "점프 카운터 공격 시 AP+1", "loc": "고대 성역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=585s", "id": "609baf323c"},
+{"name": "활력의 정화", "kind": "지원", "lum": "10", "skill": "받은 첫 번째 상태 효과를 해제하고 AP를 2 얻습니다.", "loc": "거석 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4225s", "id": "768bfc2d5f"},
+{"name": "활력의 죽음", "kind": "지원", "lum": "5", "skill": "사망 시 아군의 AP+4", "loc": "잊힌 전장 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2423s", "id": "eb7586418c"},
+{"name": "활력의 쳐내기", "kind": "지원", "lum": "15", "skill": "쳐내기 성공 시 AP+1", "loc": "잊힌 전장 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2592s", "id": "d70c0c5a0f"},
+{"name": "활력의 치유", "kind": "지원", "lum": "10", "skill": "아군 치유 시 AP도 2 수여합니다.", "loc": "대륙 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=2191s", "id": "3f8287008e"},
+{"name": "활력의 턴", "kind": "지원", "lum": "20", "skill": "턴 시작 시 AP+1", "loc": "시렌 3", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=4065s", "id": "fe835a536c"},
+{"name": "활력의 파괴", "kind": "지원", "lum": "3", "skill": "대상 파괴 시 AP+3", "loc": "공중 수역 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=410s", "id": "09ddb330ee"},
+{"name": "회복", "kind": "방어", "lum": "10", "skill": "턴 시작 시 생명력을 10% 회복합니다.", "loc": "대륙 8", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5252s", "id": "95ca12ad92"},
+{"name": "회피자", "kind": "지원", "lum": "1", "skill": "완벽 회피 시 AP를 1 얻습니다. 턴당 1회.", "loc": "봄 목초지 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc", "id": "8b85c1a25f"},
+{"name": "효과적인 지원", "kind": "지원", "lum": "5", "skill": "아이템 사용 시 AP +2", "loc": "대륙 13", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=6340s", "id": "a14c821d3d"},
+{"name": "효과적인 치유", "kind": "방어", "lum": "30", "skill": "받는 모든 치유량이 2배 증가합니다.", "loc": "시렌 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3743s", "id": "df49b95e7b"},
+{"name": "힘보다 속도", "kind": "지원", "lum": "1", "skill": "언제나 2번 연속으로 플레이하지만, 주는 피해가 50% 감소합니다.", "loc": "뤼미에르 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=5110s", "id": "1d1593ddd1"},
+{"name": "SOS 강화", "kind": "공격", "lum": "5", "skill": "생명력이 50% 미만으로 떨어지면 강화 효과를 부여합니다.", "loc": "돌파도 절벽 2", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=1611s", "id": "61d3d16265"},
+{"name": "SOS 껍질", "kind": "방어", "lum": "5", "skill": "생명력이 50% 미만으로 떨어지면 껍질 효과를 부여합니다.", "loc": "공중 수역 1", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=243s", "id": "b1400f93bf"},
+{"name": "SOS 속공", "kind": "지원", "lum": "5", "skill": "생명력이 50% 미만으로 떨어지면 속공 효과를 부여합니다.", "loc": "낙엽", "url": "https://www.youtube.com/watch?v=kxpKopkmjdc&t=3373s", "id": "da0d0766f1"}
+];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// 한글을 자판 입력 순서의 낱자로 풀어, 글자를 치는 도중에도 검색되게 한다
+const C=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const V='ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ'.split(' ');
+const T=' ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ'.split(' ');
+const pairs={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
+const map=(s,fn)=>[...s].map(c=>{const n=c.charCodeAt()-44032;return n>=0&&n<11172?fn(n):pairs[c]||c}).join('');
+const jamo=s=>map(s,n=>C[n/588|0]+V[(n%588)/28|0]+T[n%28]);
+const cho=s=>map(s,n=>C[n/588|0]);
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,'');
+const roman=s=>s.replace(/[1-4]$/,d=>['','i','ii','iii','iv'][d]);
+for(const p of P){p.n=norm(p.name);p.j=jamo(p.n);p.c=cho(p.n);p.l=norm(p.loc);p.s=norm(p.skill)}
+const words=(p,w)=>w.length>1&&w.every(x=>/^[ㄱ-ㅎ]+$/.test(x)?p.c.includes(x):p.j.includes(x));
+const rank=(p,q,r,j,c,w)=>{
+  if(p.n===q||p.n===r)return 0;
+  if(p.n.startsWith(q)||p.n.startsWith(r))return 1;
+  if(p.n.includes(q)||p.n.includes(r))return 2;
+  if(p.j.startsWith(j))return 3;
+  if(p.j.includes(j)||(c&&p.c.includes(c)))return 4;
+  if(words(p,w))return 5;
+  if(p.l.includes(q))return 5;
+  if(p.s.includes(q))return 6;
+  return 9};
+const sec=u=>+(/[?&]t=(\d+)/.exec(u)||[0,0])[1];
+const time=u=>{const t=sec(u),z=n=>String(n).padStart(2,'0');return (t/3600|0)+':'+z((t%3600)/60|0)+':'+z(t%60)};
+const KEY='pictos-got'; // 이 휴대폰 브라우저에 남는 획득 기록
+let filter='all',got=new Set(),note='';
+const load=()=>{try{got=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{note='획득 기록을 읽지 못했습니다.'}};
+load();
+try{const s=JSON.parse(sessionStorage.getItem('view')||'{}');$('q').value=s.q||'';filter=s.f||'all'}catch{}
+const status=()=>{const n=$('list').children.length;$('msg').textContent=[$('q').value.trim()||filter!=='all'?(n?n+'개 찾음':'맞는 픽토스가 없습니다. 이름 일부만 입력해 보세요.'):'',note].filter(Boolean).join(' · ')};
+const marks=()=>{ // 목록을 다시 그리지 않고 체크 표시만 갱신
+  for(const li of $('list').children){const on=got.has(li.dataset.id),i=li.querySelector('input');li.classList.toggle('on',on);i.checked=on}
+  $('count').textContent=`${P.filter(p=>got.has(p.id)).length} / ${P.length} 획득`;status()};
+const render=()=>{
+  const raw=$('q').value,q=norm(raw),r=roman(q),j=jamo(q),c=/^[ㄱ-ㅎ]+$/.test(q)?j:'',w=raw.trim().split(/\s+/).map(x=>jamo(norm(x)));
+  let a=P.filter(p=>filter==='all'||got.has(p.id)===(filter==='yes'));
+  if(P.some(p=>p.l===q))a=a.filter(p=>p.l===q); // 위치 이름과 똑같으면 그 위치만
+  else if(q)a=a.map((p,i)=>[rank(p,q,r,j,c,w),i,p]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
+  $('list').innerHTML=a.map(p=>`<li data-id="${p.id}"><div class="top"><h2>${esc(p.name)}</h2><label class="got"><input type="checkbox" aria-label="${esc(p.name)} 획득">획득</label></div><p class="meta">${esc(p.kind)} · 루미나 ${esc(p.lum)}</p><p class="skill">${esc(p.skill)}</p><div class="go"><button type="button" data-loc="${esc(p.loc)}" aria-label="${esc(p.loc)} 위치로 찾기">${esc(p.loc)}</button><button type="button" class="play" aria-expanded="false">영상 보기 ${time(p.url)}</button><a href="${esc(p.url)}" target="_blank" rel="noopener">유튜브 앱에서 보기</a></div></li>`).join('');
+  $('clear').hidden=!raw;
+  for(const b of $('f').children)b.setAttribute('aria-pressed',b.dataset.f===filter);
+  try{sessionStorage.setItem('view',JSON.stringify({q:raw,f:filter}))}catch{}
+  marks()};
+const fresh=()=>{note='';render();scrollTo(0,0)};
+$('q').addEventListener('input',fresh);
+$('form').addEventListener('submit',e=>{e.preventDefault();$('q').blur()});
+$('clear').addEventListener('click',()=>{$('q').value='';fresh();$('q').focus()});
+$('f').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;fresh()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b){
+  history.replaceState({q:$('q').value,f:filter},'');$('q').value=b.dataset.loc;history.pushState({q:b.dataset.loc,f:filter},'');fresh()}});
+// 위치 버튼을 누른 뒤 뒤로가기를 하면 이전 검색으로 돌아간다
+addEventListener('popstate',e=>{if(e.state){$('q').value=e.state.q;filter=e.state.f;fresh()}});
+// 영상은 한 번에 하나만 펼친다
+const play=b=>{
+  const li=b.closest('li'),open=b.getAttribute('aria-expanded')==='true';
+  for(const x of document.querySelectorAll('iframe'))x.remove();
+  for(const x of document.querySelectorAll('.play[aria-expanded=true]')){x.setAttribute('aria-expanded',false);x.textContent=x.dataset.t}
+  if(open)return;
+  const p=P.find(p=>p.id===li.dataset.id),f=document.createElement('iframe');
+  f.src=`https://www.youtube.com/embed/${new URL(p.url).searchParams.get('v')}?start=${sec(p.url)}&autoplay=1&playsinline=1`;
+  f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=p.name+' 위치 영상';
+  b.dataset.t=b.textContent;b.textContent='영상 닫기';b.setAttribute('aria-expanded',true);li.append(f);f.scrollIntoView({block:'nearest'})};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.play');if(b)play(b)});
+$('list').addEventListener('change',e=>{
+  const id=e.target.closest('li').dataset.id,on=e.target.checked;
+  load(); // 다른 화면에서 체크한 것을 덮어쓰지 않도록 먼저 다시 읽는다
+  on?got.add(id):got.delete(id);note='';
+  try{localStorage.setItem(KEY,JSON.stringify([...got]));navigator.storage?.persist?.().catch(()=>{})}
+  catch{on?got.delete(id):got.add(id);note='저장하지 못했습니다. 브라우저의 저장 공간 설정을 확인해 주세요.'}
+  marks()});
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null){load();marks()}});
+render();
+}
+</script></body></html>
